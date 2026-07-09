@@ -1,0 +1,50 @@
+{% extends "agent/base.html" %}
+{% block title %}Agent Location{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+{% endblock %}
+
+{% block content %}
+<section class="card card-centered location-gate-wide">
+  <h1>Set your location</h1>
+  <p class="muted">Hi {{ agent_name }}, we need your live area to show nearby customer orders.</p>
+  <p id="location-status" class="status">Search or tap the map, or use GPS.</p>
+
+  <label for="address-search" class="search-label">Search area (OpenStreetMap)</label>
+  <div class="search-row">
+    <input type="text" id="address-search" class="search-input"
+           value="{{ fallback_location_name }}" placeholder="Your area">
+    <button type="button" id="address-search-btn" class="btn btn-outline">Search</button>
+  </div>
+  <p class="muted small">⛽ Petrol bunk locations shown on map where available.</p>
+  <div id="location-map" class="map map-picker"></div>
+
+  <button type="button" id="allow-location-btn" class="btn btn-primary btn-lg">Share GPS location</button>
+  <button type="button" id="fallback-location-btn" class="btn btn-outline btn-lg">
+    Use fallback: {{ fallback_location_name }}
+  </button>
+
+  <form id="manual-location-form" class="form form-inline" style="margin-top:1rem">
+    <label for="manual-lat">Latitude</label>
+    <input type="text" id="manual-lat" value="{{ fallback_lat }}" required>
+    <label for="manual-lng">Longitude</label>
+    <input type="text" id="manual-lng" value="{{ fallback_lng }}" required>
+    <button type="submit" class="btn btn-primary">Save & go to dashboard</button>
+  </form>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.FALLBACK_LAT = {{ fallback_lat }};
+  window.FALLBACK_LNG = {{ fallback_lng }};
+  window.FALLBACK_NAME = {{ fallback_location_name | tojson }};
+  window.AGENT_LOCATION_API = "{{ url_for('agent.api_location') }}";
+  window.AGENT_AFTER_SAVE = "{{ url_for('agent.dashboard') }}";
+</script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="{{ url_for('static', filename='js/map_layers.js') }}"></script>
+<script src="{{ url_for('static', filename='js/location_picker.js') }}"></script>
+<script src="{{ url_for('static', filename='js/agent_location.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Nearby Bunks — Petrol Delivery{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <h1>Nearby Petrol Bunks</h1>
+  <div class="page-actions">
+    <a href="{{ url_for('enable_location', next='nearby') }}" class="btn btn-outline">Change location</a>
+    <button type="button" id="refresh-btn" class="btn btn-outline">Refresh GPS</button>
+  </div>
+</section>
+
+<div id="status" class="status">Loading petrol bunks on map…</div>
+<p class="muted small">⛽ Petrol bunks saved on the map from OpenStreetMap (fuel places like Google Maps).</p>
+
+<div id="map" class="map"></div>
+
+<ul id="bunk-list" class="bunk-list hidden"></ul>
+
+<p class="muted small nav-hint">
+  <a href="{{ url_for('home') }}">← Back to home</a>
+</p>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="{{ url_for('static', filename='js/map_layers.js') }}"></script>
+<script src="{{ url_for('static', filename='js/nearby.js') }}"></script>
+{% endblock %}

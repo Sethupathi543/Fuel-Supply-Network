@@ -1,0 +1,61 @@
+{% extends "agent/base.html" %}
+{% block title %}New Orders{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <h1>New orders near you</h1>
+  <a href="{{ url_for('agent.dashboard') }}" class="btn btn-outline">Dashboard</a>
+</section>
+
+{% if not orders %}
+<p class="alert alert-error">No open orders within 25 km. Check again later.</p>
+{% else %}
+<div id="orders-map" class="map"></div>
+<ul class="order-list">
+  {% for o in orders %}
+  <li>
+    <div>
+      <strong>Order #{{ o.id }}</strong>
+      <span class="status-badge status-created">{{ o.status_label }}</span>
+      <p class="muted small">
+        Customer: <strong>{{ o.customer_name }}</strong><br>
+        {{ o.quantity_liters }}L {{ o.fuel_type }} from {{ o.bunk_name }}<br>
+        {{ o.distance_to_customer_km }} km to customer
+        {% if o.distance_to_bunk_km %} · {{ o.distance_to_bunk_km }} km to bunk{% endif %}
+      </p>
+    </div>
+    <a href="{{ url_for('agent.order_detail', order_id=o.id) }}" class="btn btn-primary">View & accept</a>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if orders %}
+<script>
+  window.AGENT_ORDERS_MAP = {
+    agent: { lat: {{ agent_lat }}, lng: {{ agent_lng }} },
+    orders: [
+      {% for o in orders %}
+      {
+        id: {{ o.id }},
+        customer: {{ o.customer_name | tojson }},
+        clat: {{ o.user_latitude }},
+        clng: {{ o.user_longitude }},
+        blat: {{ o.bunk_latitude or 'null' }},
+        blng: {{ o.bunk_longitude or 'null' }}
+      }{% if not loop.last %},{% endif %}
+      {% endfor %}
+    ]
+  };
+</script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="{{ url_for('static', filename='js/map_layers.js') }}"></script>
+<script src="{{ url_for('static', filename='js/agent_orders_map.js') }}"></script>
+{% endif %}
+{% endblock %}

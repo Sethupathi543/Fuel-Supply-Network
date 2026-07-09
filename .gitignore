@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# SQLite
+petrol_network.db
+
+# IDE
+.idea/
+.vscode/

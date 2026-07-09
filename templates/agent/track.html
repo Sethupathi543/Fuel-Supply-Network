@@ -1,0 +1,56 @@
+{% extends "agent/base.html" %}
+{% block title %}Track Order #{{ order.id }}{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <h1>Track order #{{ order.id }}</h1>
+  <a href="{{ url_for('agent.order_detail', order_id=order.id) }}" class="btn btn-outline">← Order</a>
+</section>
+
+<p id="track-status" class="status">Loading route…</p>
+<p class="muted small" id="track-hint"></p>
+
+<div class="track-actions">
+  <button type="button" id="refresh-gps-btn" class="btn btn-outline">Update my GPS</button>
+  <button type="button" id="reload-route-btn" class="btn btn-outline">Reload route</button>
+</div>
+
+<div id="track-map" class="map map-track"></div>
+
+<div class="track-legend card">
+  <span class="legend-item"><i class="dot dot-agent"></i> You (agent)</span>
+  {% if order.status == 'accepted' and order.bunk_latitude %}
+  <span class="legend-item"><i class="dot dot-bunk"></i> Petrol bunk (pickup)</span>
+  {% endif %}
+  <span class="legend-item legend-destination"><i class="dot dot-customer"></i> <strong style="color:#ef4444">Destination</strong> (customer)</span>
+  <span class="legend-item"><i class="line-sample"></i> Driving route</span>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.TRACK_DATA = {
+    orderId: {{ order.id }},
+    status: {{ order.status | tojson }},
+    agent: { lat: {{ agent_lat }}, lng: {{ agent_lng }} },
+    customer: {
+      lat: {{ order.user_latitude }},
+      lng: {{ order.user_longitude }},
+      label: {{ order.customer_name | tojson }}
+    },
+    bunk: {% if order.bunk_latitude %}{
+      lat: {{ order.bunk_latitude }},
+      lng: {{ order.bunk_longitude }},
+      label: {{ order.bunk_name | tojson }}
+    }{% else %}null{% endif %},
+    locationApi: {{ url_for('agent.api_location') | tojson }}
+  };
+</script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="{{ url_for('static', filename='js/map_layers.js') }}"></script>
+<script src="{{ url_for('static', filename='js/agent_track.js') }}"></script>
+{% endblock %}

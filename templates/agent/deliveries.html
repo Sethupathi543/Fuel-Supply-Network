@@ -1,0 +1,27 @@
+{% extends "agent/base.html" %}
+{% block title %}My Deliveries{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <h1>My active deliveries</h1>
+  <a href="{{ url_for('agent.orders') }}" class="btn btn-outline">Find new orders</a>
+</section>
+
+{% if not orders %}
+<p class="muted">No active deliveries. <a href="{{ url_for('agent.orders') }}">Accept an order</a>.</p>
+{% else %}
+<ul class="order-list">
+  {% for o in orders %}
+  <li>
+    <div>
+      <strong>Order #{{ o.id }}</strong> — {{ o.customer_name }}
+      <span class="status-badge status-{{ o.status }}">{{ o.status_label }}</span>
+      <p class="muted small">{{ o.quantity_liters }}L {{ o.fuel_type }} · {{ o.bunk_name }}</p>
+    </div>
+    <a href="{{ url_for('agent.track_order', order_id=o.id) }}" class="btn btn-primary">Track</a>
+    <a href="{{ url_for('agent.order_detail', order_id=o.id) }}" class="btn btn-outline">Details</a>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

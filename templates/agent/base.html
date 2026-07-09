@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Delivery Agent{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="agent-app">
+  <header class="site-header agent-header">
+    <div class="container header-inner">
+      <a href="{{ url_for('agent.dashboard') if session.get('agent_location_granted') else url_for('agent.enable_location') }}" class="logo">Delivery Agent</a>
+      {% if session.get('agent_name') %}
+      <nav class="main-nav">
+        {% if session.get('agent_location_granted') %}
+        <a href="{{ url_for('agent.dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('agent.orders') }}">New orders</a>
+        <a href="{{ url_for('agent.deliveries') }}">My deliveries</a>
+        <a href="{{ url_for('agent.enable_location') }}">Location</a>
+        {% endif %}
+        <span class="user-label">{{ session.agent_name }}</span>
+        <a href="{{ url_for('agent.logout') }}" class="btn btn-outline">Logout</a>
+      </nav>
+      {% endif %}
+    </div>
+  </header>
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

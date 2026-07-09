@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Home — Petrol Delivery{% endblock %}
+
+{% block content %}
+<section class="hero card">
+  <h1>Deliver petrol at your location</h1>
+  <p class="muted">Find nearby petrol bunks on your local network and place a fuel order.</p>
+  <p class="muted small">
+    Your saved location:
+    <strong>{{ "%.4f"|format(user_latitude) }}, {{ "%.4f"|format(user_longitude) }}</strong>
+    — <a href="{{ url_for('enable_location', next='home') }}">Change location</a>
+  </p>
+  <a href="{{ url_for('nearby') }}" class="btn btn-primary btn-lg">Find Nearby Petrol Bunks</a>
+  <a href="{{ url_for('my_orders') }}" class="btn btn-outline btn-lg">Track my orders</a>
+</section>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}My Orders{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <h1>My orders</h1>
+  <a href="{{ url_for('home') }}" class="btn btn-outline">Home</a>
+</section>
+
+{% if user_phone %}
+<p class="muted small">Alerts registered for mobile: <strong>+91 {{ user_phone }}</strong></p>
+{% endif %}
+
+
+{% if alerts %}
+<section class="card notification-panel">
+  <h2>Recent alerts</h2>
+  <ul class="alert-list">
+    {% for n in alerts %}
+    <li class="alert-item" data-id="{{ n.id }}">{{ n.message }}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if not orders %}
+<p class="muted">No orders yet. <a href="{{ url_for('nearby') }}">Find a petrol bunk</a>.</p>
+{% else %}
+<ul class="order-list">
+  {% for o in orders %}
+  <li>
+    <div>
+      <strong>Order #{{ o.id }}</strong>
+      <span class="status-badge status-{{ o.status }}">{{ o.status_label }}</span>
+      <p class="muted small">
+        {{ o.quantity_liters }}L {{ o.fuel_type }} · {{ o.bunk_name }}<br>
+        Placed {{ o.created_at[:19].replace('T', ' ') }}
+      </p>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}
+

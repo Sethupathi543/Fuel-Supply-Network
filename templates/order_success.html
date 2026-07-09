@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Order Placed — Petrol Delivery{% endblock %}
+
+{% block content %}
+<section class="card card-centered">
+  <h1>Order created</h1>
+  <p class="alert alert-success">Order #{{ order_id }} at <strong>{{ bunk_name }}</strong> was saved. You will get an alert when a delivery agent accepts it.</p>
+  <p class="muted small">Keep this page open or check <strong>My orders</strong> for live updates.</p>
+  <a href="{{ url_for('my_orders') }}" class="btn btn-primary">Track order</a>
+  <a href="{{ url_for('nearby') }}" class="btn btn-outline">Find more bunks</a>
+  <a href="{{ url_for('home') }}" class="btn btn-outline">Home</a>
+</section>
+{% endblock %}

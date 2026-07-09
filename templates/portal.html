@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Petrol Delivery</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <main class="container portal-page">
+    <h1>Petrol Fuel Delivery</h1>
+    <p class="muted">Local network app — choose how you want to sign in.</p>
+    <div class="portal-cards">
+      <a href="{{ url_for('login') }}" class="portal-card">
+        <span class="portal-icon">🛒</span>
+        <h2>Customer</h2>
+        <p>Find petrol bunks, place fuel orders, track delivery.</p>
+      </a>
+      <a href="{{ url_for('agent.login') }}" class="portal-card portal-card-agent">
+        <span class="portal-icon">🛵</span>
+        <h2>Delivery agent</h2>
+        <p>Go online, accept orders, pick up fuel, deliver to customer.</p>
+      </a>
+    </div>
+  </main>
+</body>
+</html>

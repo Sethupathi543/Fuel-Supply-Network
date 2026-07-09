@@ -1,0 +1,83 @@
+{% extends "agent/base.html" %}
+{% block title %}Order #{{ order.id }}{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+{% endblock %}
+
+{% block content %}
+<section class="card">
+  <h1>Order #{{ order.id }}</h1>
+  <span class="status-badge status-{{ order.status }}">{{ order.status_label }}</span>
+
+  <h2 class="section-title">Customer</h2>
+  <p><strong>{{ order.customer_name }}</strong></p>
+  {% if order.customer_phone %}
+  <p class="muted small">Mobile: <strong>+91 {{ order.customer_phone }}</strong></p>
+  {% endif %}
+  <p class="muted small">
+    Delivery location:<br>
+    {{ "%.5f"|format(order.user_latitude) }}, {{ "%.5f"|format(order.user_longitude) }}
+  </p>
+  {% if order.distance_to_customer_km %}
+  <p class="muted small">{{ order.distance_to_customer_km }} km from you</p>
+  {% endif %}
+
+  <h2 class="section-title">Fuel order</h2>
+  <ul class="detail-list">
+    <li><span>Petrol bunk</span><strong>{{ order.bunk_name }}</strong></li>
+    <li><span>Fuel</span><strong>{{ order.quantity_liters }} L {{ order.fuel_type }}</strong></li>
+    <li><span>Placed</span><strong>{{ order.created_at[:19].replace('T', ' ') }} UTC</strong></li>
+  </ul>
+
+  {% if order.bunk_latitude %}
+  <p class="muted small">
+    Bunk location: {{ "%.5f"|format(order.bunk_latitude) }}, {{ "%.5f"|format(order.bunk_longitude) }}
+    {% if order.bunk_distance_km %} · {{ order.bunk_distance_km }} km bunk → customer{% endif %}
+  </p>
+  <div id="order-route-map" class="map map-picker"></div>
+  {% endif %}
+
+  <div class="action-stack">
+    {% if can_accept %}
+    <form method="post" action="{{ url_for('agent.accept_order', order_id=order.id) }}">
+      <button type="submit" class="btn btn-primary btn-lg">Accept order</button>
+    </form>
+    {% endif %}
+    {% if can_track %}
+    <a href="{{ url_for('agent.track_order', order_id=order.id) }}" class="btn btn-primary btn-lg">
+      Track on map
+    </a>
+    {% endif %}
+    {% if can_pickup %}
+    <form method="post" action="{{ url_for('agent.pickup_order', order_id=order.id) }}">
+      <button type="submit" class="btn btn-outline btn-lg">Picked up from bunk</button>
+    </form>
+    {% endif %}
+    {% if can_deliver %}
+    <form method="post" action="{{ url_for('agent.deliver_order', order_id=order.id) }}">
+      <button type="submit" class="btn btn-primary btn-lg">Mark delivered</button>
+    </form>
+    {% endif %}
+    {% if order.status == 'delivered' %}
+    <p class="alert alert-success">This order was delivered.</p>
+    {% endif %}
+  </div>
+
+  <a href="{{ url_for('agent.orders') }}" class="btn btn-outline">← Back to orders</a>
+</section>
+{% endblock %}
+
+{% block scripts %}
+{% if order.bunk_latitude %}
+<script>
+  window.ORDER_MAP = {
+    customer: { lat: {{ order.user_latitude }}, lng: {{ order.user_longitude }}, label: {{ order.customer_name | tojson }} },
+    bunk: { lat: {{ order.bunk_latitude }}, lng: {{ order.bunk_longitude }}, label: {{ order.bunk_name | tojson }} }
+  };
+</script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="{{ url_for('static', filename='js/map_layers.js') }}"></script>
+<script src="{{ url_for('static', filename='js/agent_order_map.js') }}"></script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "agent/base.html" %}
+{% block title %}Agent Dashboard{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <h1>Hello, {{ agent_name }}</h1>
+</section>
+
+<div class="stat-row">
+  <div class="stat-card">
+    <span class="stat-num">{{ available_count }}</span>
+    <span class="stat-label">New orders nearby</span>
+    <a href="{{ url_for('agent.orders') }}" class="btn btn-primary btn-sm">View</a>
+  </div>
+  <div class="stat-card">
+    <span class="stat-num">{{ active_count }}</span>
+    <span class="stat-label">Active deliveries</span>
+    <a href="{{ url_for('agent.deliveries') }}" class="btn btn-outline btn-sm">View</a>
+  </div>
+</div>
+
+{% if active_orders %}
+<section class="card">
+  <h2>Continue delivery</h2>
+  <ul class="order-list">
+    {% for o in active_orders %}
+    <li>
+      <div>
+        <strong>Order #{{ o.id }}</strong> — {{ o.customer_name }}
+        <span class="status-badge status-{{ o.status }}">{{ o.status_label }}</span>
+        <br><span class="muted small">{{ o.quantity_liters }}L {{ o.fuel_type }} · {{ o.bunk_name }}</span>
+      </div>
+      <a href="{{ url_for('agent.track_order', order_id=o.id) }}" class="btn btn-primary">Track</a>
+      <a href="{{ url_for('agent.order_detail', order_id=o.id) }}" class="btn btn-outline">Open</a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="card muted-flow">
+  <h3>Delivery flow</h3>
+  <ol class="flow-steps">
+    <li><strong>Accept</strong> — take a new order</li>
+    <li><strong>Pick up</strong> — collect fuel from petrol bunk</li>
+    <li><strong>Deliver</strong> — hand over to customer at their location</li>
+  </ol>
+</section>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Login — Petrol Delivery{% endblock %}
+
+{% block content %}
+<section class="card card-centered">
+  <h1>Petrol Delivery</h1>
+  <p class="muted">Sign in with your name and mobile number. We notify you when a delivery agent accepts your order.</p>
+  {% if error %}
+  <p class="alert alert-error">{{ error }}</p>
+  {% endif %}
+  <form method="post" class="form">
+    <label for="name">Your name</label>
+    <input type="text" id="name" name="name" required autofocus
+           value="{{ name or '' }}" placeholder="e.g. Rahul">
+    <label for="phone">Mobile number</label>
+    <input type="tel" id="phone" name="phone" required inputmode="numeric"
+           pattern="[0-9+\s\-]{10,14}"
+           value="{{ phone or '' }}" placeholder="e.g. 9876543210">
+    <p class="muted small">10-digit Indian mobile. Used for order status alerts in the app.</p>
+    <button type="submit" class="btn btn-primary">Continue</button>
+  </form>
+  <p class="muted small" style="margin-top:1rem">
+    <a href="{{ url_for('portal') }}">← Home</a> ·
+    <a href="{{ url_for('agent.login') }}">Delivery agent login</a>
+  </p>
+</section>
+{% endblock %}

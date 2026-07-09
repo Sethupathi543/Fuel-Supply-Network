@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Petrol Delivery{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="{{ url_for('home') if session.get('location_granted') else (url_for('login') if session.get('user_name') else url_for('portal')) }}" class="logo">Petrol Delivery</a>
+      {% if session.get('user_name') %}
+      <nav class="main-nav">
+        {% if session.get('location_granted') %}
+        <a href="{{ url_for('home') }}">Home</a>
+        <a href="{{ url_for('nearby') }}">Nearby</a>
+        <a href="{{ url_for('enable_location', next='nearby') }}">Location</a>
+        <a href="{{ url_for('my_orders') }}">My orders</a>
+        {% endif %}
+        <span class="user-label">{{ session.user_name }}</span>
+        <a href="{{ url_for('logout') }}" class="btn btn-outline">Logout</a>
+      </nav>
+      {% endif %}
+    </div>
+  </header>
+  <main class="container">
+    {% if session.get('user_id') %}
+    <div id="notification-alerts" class="notification-alerts-global"></div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  {% if session.get('user_id') %}
+  <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+  {% endif %}
+  {% block scripts %}{% endblock %}
+</body>
+</html>
